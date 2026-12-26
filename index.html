@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG EP COMPASS Checker — Singapore Employment Pass COMPASS 40-point self-assessment across C1 Salary, C2 Qualifications, C3 Diversity, C4 Local PMET share, and C5/C6 bonuses.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG EP COMPASS Checker">
+  <meta property="og:description" content="Singapore Employment Pass COMPASS 40-point self-assessment offline tool covering Stage 1 qualifying floors and C1–C6 scoring.">
+  <title>SG EP COMPASS Checker</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG EP COMPASS</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">COMPASS Assessment Score</span>
+        <span id="statusPill" class="status-pill" data-status="pass">Pass</span>
+      </div>
+      <div class="hero-metric">
+        <output id="scoreValue" dir="ltr">40</output>
+        <span id="scoreTarget" class="sub-metric" dir="ltr">/ 40 <span data-text="ptsUnit">pts</span></span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="scoreBarSvg" viewBox="0 0 600 44" role="img" aria-label="COMPASS 40-point score bar"></svg>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-foot">
+          <span class="muted" data-text="stage1Label">Stage 1 EP Floor</span>
+          <strong id="stage1Value" class="num" dir="ltr">S$6,600</strong>
+        </div>
+        <div class="hero-foot">
+          <span id="c1RefLabel" class="muted">C1 Salary Benchmarks</span>
+          <strong id="c1RefValue" class="num" dir="ltr">10 pts: S$8,971 · 20 pts: S$13,959</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="salary" class="label" data-text="salaryLabel">Fixed monthly salary (SGD)</label>
+          <div class="stepper">
+            <button id="salaryDown" type="button" aria-label="-500">−500</button>
+            <input id="salary" type="number" inputmode="numeric" min="1000" max="50000" step="100" value="9500">
+            <button id="salaryUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="salaryRange" type="range" min="3000" max="25000" step="100" value="9500" aria-label="Monthly salary slider">
+        </div>
+
+        <div class="field">
+          <label for="age" class="label" data-text="ageLabel">Age (years)</label>
+          <div class="stepper">
+            <button id="ageDown" type="button" aria-label="-1">−1</button>
+            <input id="age" type="number" inputmode="numeric" min="20" max="65" step="1" value="30">
+            <button id="ageUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <label for="sector" class="label sector-sublabel" data-text="sectorLabel">Industry sector</label>
+          <select id="sector">
+            <option value="ict" data-text="sectorIct">Info &amp; Communications (ICT / Tech)</option>
+            <option value="finance" data-text="sectorFinance">Financial Services</option>
+            <option value="prof" data-text="sectorProf">Professional Services</option>
+            <option value="wholesale" data-text="sectorWholesale">Wholesale Trade</option>
+            <option value="manufacturing" data-text="sectorManufacturing">Manufacturing</option>
+            <option value="other" data-text="sectorOther">Health &amp; Other Services</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c2Label">C2 · Qualifications</span>
+        <div class="seg-grid seg-3" role="group">
+          <button type="button" class="seg-btn" data-c2="none">
+            <strong data-text="c2None">No Degree</strong>
+            <small data-text="c2NoneSub">0 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c2="degree">
+            <strong data-text="c2Degree">Degree-Equiv.</strong>
+            <small data-text="c2DegreeSub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c2="top">
+            <strong data-text="c2Top">Top-Tier Inst.</strong>
+            <small data-text="c2TopSub">20 pts</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c3Label">C3 · Firm Nationality Diversity</span>
+        <div class="seg-grid seg-5" role="group">
+          <button type="button" class="seg-btn" data-c3="small">
+            <strong data-text="c3Small">&lt;25 PMETs</strong>
+            <small data-text="c3SmallSub">10 pts default</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="lt5">
+            <strong data-text="c3Lt5">&lt; 5%</strong>
+            <small data-text="c3Lt5Sub">20 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="5to24">
+            <strong data-text="c3Mid">5%–24%</strong>
+            <small data-text="c3MidSub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="25to32">
+            <strong data-text="c3High25">25%–32%</strong>
+            <small data-text="c3High25Sub">0 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="gte33">
+            <strong data-text="c3High33">≥ 33.3%</strong>
+            <small data-text="c3High33Sub">0 pts (SOL cap)</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c4Label">C4 · Support for Local Employment</span>
+        <div class="seg-grid seg-4" role="group">
+          <button type="button" class="seg-btn" data-c4="small">
+            <strong data-text="c4Small">&lt;25 PMETs</strong>
+            <small data-text="c4SmallSub">10 pts default</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="p50">
+            <strong data-text="c4P50">≥ 50th %ile</strong>
+            <small data-text="c4P50Sub">20 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="p20">
+            <strong data-text="c4P20">20th–49th</strong>
+            <small data-text="c4P20Sub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="lt20">
+            <strong data-text="c4Lt20">&lt; 20th %ile</strong>
+            <small data-text="c4Lt20Sub">0 pts</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bonusLabel">C5 &amp; C6 · Bonus Criteria</span>
+        <div class="bonus-grid" role="group">
+          <button id="c5Toggle" type="button" class="bonus-btn" aria-pressed="false">
+            <strong data-text="c5Btn">C5 · Shortage Occupation List (SOL)</strong>
+            <small data-text="c5Sub">+20 pts (or +10 pts if nationality ≥ 33.3%)</small>
+          </button>
+          <button id="c6Toggle" type="button" class="bonus-btn" aria-pressed="false">
+            <strong data-text="c6Btn">C6 · Strategic Economic Priorities (SEP)</strong>
+            <small data-text="c6Sub">+10 pts (MOM-supported firm program)</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Score Breakdown</h2>
+        <span id="schedulePill" class="region-badge" dir="ltr">2025–2026</span>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdC1">C1 Salary</span>
+          <strong id="bdC1" class="num" dir="ltr">10</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC2">C2 Qualif.</span>
+          <strong id="bdC2" class="num" dir="ltr">10</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC3">C3 Diversity</span>
+          <strong id="bdC3" class="num" dir="ltr">20</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC4">C4 Local</span>
+          <strong id="bdC4" class="num" dir="ltr">20</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC5">C5 SOL</span>
+          <strong id="bdC5" class="num" dir="ltr">0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC6">C6 SEP</span>
+          <strong id="bdC6" class="num" dir="ltr">0</strong>
+        </div>
+      </div>
+
+      <p id="actionHint" class="action-hint"></p>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="scheduleHeading">MOM Effective Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="2025-2026" data-text="schedule2025">2025–2026 Active</button>
+        <button type="button" class="rule-btn" data-schedule="2027+" data-text="schedule2027">Jan 2027+ Upcoming</button>
+      </div>
+      <p data-text="scheduleNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="sg-compass-check.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-compass-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

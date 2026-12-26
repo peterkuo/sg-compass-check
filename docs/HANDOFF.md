@@ -43,3 +43,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-compass-check
 ## 已知限制與下一步
 - MOM 官方 C1 細部基準會隨 SSIC 行業細碼與出生年而微調，本工具採官方公開關鍵年齡錨點線性插值供快速自檢。
 - 待「**GH 發布員**」依單線排隊完成建倉、推送、Pages 啟用與公開清單收錄；日後轉正（移除 `Beta`）前補齊全 18 語系 UI 與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T19:43:10.619Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/sg-compass-check（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/sg-compass-check/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs sg-compass-check --sync --queue` 投遞至 `webApps` 待合批收錄。

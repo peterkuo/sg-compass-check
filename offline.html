@@ -33,6 +33,7 @@
 }
 
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 40px }
@@ -566,6 +567,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   opacity: 0;
   transition: opacity .18s ease;
 }
+#toast:not(:popover-open):not(.show) { display: none }
 #toast:popover-open, #toast.show { opacity: 1 }
 #toast.has-action { pointer-events: auto }
 #undoBtn[hidden] { display: none }
@@ -717,7 +719,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
             <small data-text="c4SmallSub">10 pts default</small>
           </button>
           <button type="button" class="seg-btn" data-c4="p50">
-            <strong data-text="c4P50">≥ 50th %ile</strong>
+            <strong data-text="c4P50">≥ 50th pct</strong>
             <small data-text="c4P50Sub">20 pts</small>
           </button>
           <button type="button" class="seg-btn" data-c4="p20">
@@ -725,7 +727,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
             <small data-text="c4P20Sub">10 pts</small>
           </button>
           <button type="button" class="seg-btn" data-c4="lt20">
-            <strong data-text="c4Lt20">&lt; 20th %ile</strong>
+            <strong data-text="c4Lt20">&lt; 20th pct</strong>
             <small data-text="c4Lt20Sub">0 pts</small>
           </button>
         </div>
@@ -849,7 +851,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -909,11 +911,11 @@ const messages = {
     "c4Label": "C4 · Support for Local Employment",
     "c4Small": "<25 PMETs",
     "c4SmallSub": "10 pts default",
-    "c4P50": "≥ 50th %ile",
+    "c4P50": "≥ 50th pct",
     "c4P50Sub": "20 pts",
     "c4P20": "20th–49th",
     "c4P20Sub": "10 pts",
-    "c4Lt20": "< 20th %ile",
+    "c4Lt20": "< 20th pct",
     "c4Lt20Sub": "0 pts",
     "bonusLabel": "C5 & C6 · Bonus Criteria",
     "c5Btn": "C5 · Shortage Occupation List (SOL)",

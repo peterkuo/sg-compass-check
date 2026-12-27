@@ -5,7 +5,7 @@
 - **Slug**：`sg-compass-check`
 - **地區分類**：**(A) 類硬法規／硬格式地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`SG`**（公開清單 `webApps` 標記 `data-region="SG"`）。
 - **語系政策**：依規格與 `webapp-kit/languages.md` Beta 期原則，產品內文 UI 支援 `[en, zh-CN]`（`zh-SG`／`zh-Hans` 對應簡體中文，其餘不支援首選語系自動回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並註明新加坡適用地區。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`）。
 
 ## 預覽編號與離線單檔
 - 已執行 `node tools/icons.mjs` 產生圖示、`node tools/prepare-preview.mjs` 確認 `v001` 並產出零 CDN 單檔 `offline.html`。
@@ -51,3 +51,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-compass-check
 - **正式網址**：https://peterkuo.github.io/sg-compass-check/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs sg-compass-check --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 底線修繕紀錄（v002）
+- 補齊全域 `[hidden] { display: none !important }`（R105/R143）與 `#toast:not(:popover-open):not(.show) { display: none }`（R098/R154）。
+- 英文 `c4P50` / `c4Lt20` 由 `%ile` 改為 `pct`，避免誤觸 `%i` 佔位符比對規則。
+- 升版 `v002`、重建 `offline.html` 並封存 `history/v001.html`；`verify.mjs` 19/19 PASS、`stability-lint` 0 error（5 warn）、`stability-smoke` 8/8 PASS。

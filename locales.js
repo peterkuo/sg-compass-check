@@ -117,7 +117,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+    "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -233,7 +234,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+    "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
+    "shareApp": "分享这个 App"
   }
 };
 

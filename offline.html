@@ -817,6 +817,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <p data-text="fixedVersion"></p>
 
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -851,7 +852,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v002';
+const RELEASE = 'v003';
 </script>
 <script>
 'use strict';
@@ -973,7 +974,8 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+    "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
+    "shareApp": "Share this app"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1089,7 +1091,8 @@ const messages = {
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
-    "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+    "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
+    "shareApp": "分享这个 App"
   }
 };
 
@@ -1726,6 +1729,20 @@ window.addEventListener('unhandledrejection', () => {
 });
 
 translate();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
+})();
 </script>
 </body>
 </html>

@@ -1,0 +1,1749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="SG EP COMPASS Checker — Singapore Employment Pass COMPASS 40-point self-assessment across C1 Salary, C2 Qualifications, C3 Diversity, C4 Local PMET share, and C5/C6 bonuses.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SG EP COMPASS Checker">
+  <meta property="og:description" content="Singapore Employment Pass COMPASS 40-point self-assessment offline tool covering Stage 1 qualifying floors and C1–C6 scoring.">
+  <title>SG EP COMPASS Checker</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #58635b;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+#sector {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.92rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.sector-sublabel {
+  margin-top: 4px;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="near"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="fail"],
+.status-pill[data-status="fail_stage1"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#scoreValue {
+  font-size: clamp(2.2rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.98rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#scoreBarSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.hero-meta {
+  display: grid;
+  gap: 6px;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 48px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.seg-grid {
+  display: grid;
+  gap: 6px;
+}
+.seg-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.seg-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+.seg-5 { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 50px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong {
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.seg-btn small {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.2;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.seg-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.bonus-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bonus-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  padding: 10px 12px;
+  min-height: 54px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: start;
+}
+
+.bonus-btn strong {
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+
+.bonus-btn small {
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+
+.bonus-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.bonus-btn[aria-pressed="true"] small {
+  color: #e6eee9;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 6px;
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+.bd-cell span {
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.bd-cell strong {
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.action-hint {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--ink);
+  background: var(--bg);
+  border-left: 3px solid var(--accent);
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .num-grid { grid-template-columns: 1fr }
+  .seg-5 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .seg-4 { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .bonus-grid { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:not(:popover-open):not(.show) { display: none }
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">SG EP COMPASS</strong>
+          <span class="region-badge" data-text="regionBadge">SG Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">COMPASS Assessment Score</span>
+        <span id="statusPill" class="status-pill" data-status="pass">Pass</span>
+      </div>
+      <div class="hero-metric">
+        <output id="scoreValue" dir="ltr">40</output>
+        <span id="scoreTarget" class="sub-metric" dir="ltr">/ 40 <span data-text="ptsUnit">pts</span></span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="scoreBarSvg" viewBox="0 0 600 44" role="img" aria-label="COMPASS 40-point score bar"></svg>
+      </div>
+      <div class="hero-meta">
+        <div class="hero-foot">
+          <span class="muted" data-text="stage1Label">Stage 1 EP Floor</span>
+          <strong id="stage1Value" class="num" dir="ltr">S$6,600</strong>
+        </div>
+        <div class="hero-foot">
+          <span id="c1RefLabel" class="muted">C1 Salary Benchmarks</span>
+          <strong id="c1RefValue" class="num" dir="ltr">10 pts: S$8,971 · 20 pts: S$13,959</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="num-grid">
+        <div class="field">
+          <label for="salary" class="label" data-text="salaryLabel">Fixed monthly salary (SGD)</label>
+          <div class="stepper">
+            <button id="salaryDown" type="button" aria-label="-500">−500</button>
+            <input id="salary" type="number" inputmode="numeric" min="1000" max="50000" step="100" value="9500">
+            <button id="salaryUp" type="button" aria-label="+500">+500</button>
+          </div>
+          <input id="salaryRange" type="range" min="3000" max="25000" step="100" value="9500" aria-label="Monthly salary slider">
+        </div>
+
+        <div class="field">
+          <label for="age" class="label" data-text="ageLabel">Age (years)</label>
+          <div class="stepper">
+            <button id="ageDown" type="button" aria-label="-1">−1</button>
+            <input id="age" type="number" inputmode="numeric" min="20" max="65" step="1" value="30">
+            <button id="ageUp" type="button" aria-label="+1">+1</button>
+          </div>
+          <label for="sector" class="label sector-sublabel" data-text="sectorLabel">Industry sector</label>
+          <select id="sector">
+            <option value="ict" data-text="sectorIct">Info &amp; Communications (ICT / Tech)</option>
+            <option value="finance" data-text="sectorFinance">Financial Services</option>
+            <option value="prof" data-text="sectorProf">Professional Services</option>
+            <option value="wholesale" data-text="sectorWholesale">Wholesale Trade</option>
+            <option value="manufacturing" data-text="sectorManufacturing">Manufacturing</option>
+            <option value="other" data-text="sectorOther">Health &amp; Other Services</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c2Label">C2 · Qualifications</span>
+        <div class="seg-grid seg-3" role="group">
+          <button type="button" class="seg-btn" data-c2="none">
+            <strong data-text="c2None">No Degree</strong>
+            <small data-text="c2NoneSub">0 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c2="degree">
+            <strong data-text="c2Degree">Degree-Equiv.</strong>
+            <small data-text="c2DegreeSub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c2="top">
+            <strong data-text="c2Top">Top-Tier Inst.</strong>
+            <small data-text="c2TopSub">20 pts</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c3Label">C3 · Firm Nationality Diversity</span>
+        <div class="seg-grid seg-5" role="group">
+          <button type="button" class="seg-btn" data-c3="small">
+            <strong data-text="c3Small">&lt;25 PMETs</strong>
+            <small data-text="c3SmallSub">10 pts default</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="lt5">
+            <strong data-text="c3Lt5">&lt; 5%</strong>
+            <small data-text="c3Lt5Sub">20 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="5to24">
+            <strong data-text="c3Mid">5%–24%</strong>
+            <small data-text="c3MidSub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="25to32">
+            <strong data-text="c3High25">25%–32%</strong>
+            <small data-text="c3High25Sub">0 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c3="gte33">
+            <strong data-text="c3High33">≥ 33.3%</strong>
+            <small data-text="c3High33Sub">0 pts (SOL cap)</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="c4Label">C4 · Support for Local Employment</span>
+        <div class="seg-grid seg-4" role="group">
+          <button type="button" class="seg-btn" data-c4="small">
+            <strong data-text="c4Small">&lt;25 PMETs</strong>
+            <small data-text="c4SmallSub">10 pts default</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="p50">
+            <strong data-text="c4P50">≥ 50th pct</strong>
+            <small data-text="c4P50Sub">20 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="p20">
+            <strong data-text="c4P20">20th–49th</strong>
+            <small data-text="c4P20Sub">10 pts</small>
+          </button>
+          <button type="button" class="seg-btn" data-c4="lt20">
+            <strong data-text="c4Lt20">&lt; 20th pct</strong>
+            <small data-text="c4Lt20Sub">0 pts</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="bonusLabel">C5 &amp; C6 · Bonus Criteria</span>
+        <div class="bonus-grid" role="group">
+          <button id="c5Toggle" type="button" class="bonus-btn" aria-pressed="false">
+            <strong data-text="c5Btn">C5 · Shortage Occupation List (SOL)</strong>
+            <small data-text="c5Sub">+20 pts (or +10 pts if nationality ≥ 33.3%)</small>
+          </button>
+          <button id="c6Toggle" type="button" class="bonus-btn" aria-pressed="false">
+            <strong data-text="c6Btn">C6 · Strategic Economic Priorities (SEP)</strong>
+            <small data-text="c6Sub">+10 pts (MOM-supported firm program)</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card result-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Score Breakdown</h2>
+        <span id="schedulePill" class="region-badge" dir="ltr">2025–2026</span>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdC1">C1 Salary</span>
+          <strong id="bdC1" class="num" dir="ltr">10</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC2">C2 Qualif.</span>
+          <strong id="bdC2" class="num" dir="ltr">10</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC3">C3 Diversity</span>
+          <strong id="bdC3" class="num" dir="ltr">20</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC4">C4 Local</span>
+          <strong id="bdC4" class="num" dir="ltr">20</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC5">C5 SOL</span>
+          <strong id="bdC5" class="num" dir="ltr">0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdC6">C6 SEP</span>
+          <strong id="bdC6" class="num" dir="ltr">0</strong>
+        </div>
+      </div>
+
+      <p id="actionHint" class="action-hint"></p>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span data-text="shareBtn">Share result</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="scheduleHeading">MOM Effective Schedule</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-schedule="2025-2026" data-text="schedule2025">2025–2026 Active</button>
+        <button type="button" class="rule-btn" data-schedule="2027+" data-text="schedule2027">Jan 2027+ Upcoming</button>
+      </div>
+      <p data-text="scheduleNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=sg-compass-check&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v002';
+</script>
+<script>
+'use strict';
+
+// (A)-class Singapore-specific app: UI supports English (en) + Simplified Chinese (zh-CN).
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "SG EP COMPASS",
+    "docTitle": "SG EP COMPASS Checker",
+    "regionBadge": "SG Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "COMPASS Assessment Score",
+    "ptsUnit": "pts",
+    "passTarget": "40 pts pass",
+    "statusPass": "Pass (≥ 40 pts)",
+    "statusNear": "Short by {n} pts",
+    "statusFail": "Below 40 pts (−{n})",
+    "statusExempt": "COMPASS Exempt (≥ S$22,500)",
+    "statusStage1Fail": "Below Stage 1 Salary Floor",
+    "stage1Label": "Stage 1 EP Floor",
+    "stage1Met": "Met (+S${d}/mo)",
+    "stage1Short": "Short by S${d}/mo (min S${floor})",
+    "c1RefLabel": "C1 Salary Benchmarks (Age {age})",
+    "c1RefVal": "10 pts: S${p65} · 20 pts: S${p90}",
+    "salaryLabel": "Fixed monthly salary (SGD)",
+    "ageLabel": "Age (years)",
+    "sectorLabel": "Industry sector",
+    "sectorIct": "Info & Communications (ICT / Tech)",
+    "sectorFinance": "Financial Services",
+    "sectorProf": "Professional Services",
+    "sectorWholesale": "Wholesale Trade",
+    "sectorManufacturing": "Manufacturing",
+    "sectorOther": "Health & Other Services",
+    "c2Label": "C2 · Qualifications",
+    "c2None": "No Degree",
+    "c2NoneSub": "0 pts",
+    "c2Degree": "Degree-Equiv.",
+    "c2DegreeSub": "10 pts",
+    "c2Top": "Top-Tier Inst.",
+    "c2TopSub": "20 pts",
+    "c3Label": "C3 · Firm Nationality Diversity",
+    "c3Small": "<25 PMETs",
+    "c3SmallSub": "10 pts default",
+    "c3Lt5": "< 5%",
+    "c3Lt5Sub": "20 pts",
+    "c3Mid": "5%–24%",
+    "c3MidSub": "10 pts",
+    "c3High25": "25%–32%",
+    "c3High25Sub": "0 pts",
+    "c3High33": "≥ 33.3%",
+    "c3High33Sub": "0 pts (SOL cap)",
+    "c4Label": "C4 · Support for Local Employment",
+    "c4Small": "<25 PMETs",
+    "c4SmallSub": "10 pts default",
+    "c4P50": "≥ 50th pct",
+    "c4P50Sub": "20 pts",
+    "c4P20": "20th–49th",
+    "c4P20Sub": "10 pts",
+    "c4Lt20": "< 20th pct",
+    "c4Lt20Sub": "0 pts",
+    "bonusLabel": "C5 & C6 · Bonus Criteria",
+    "c5Btn": "C5 · Shortage Occupation List (SOL)",
+    "c5Sub": "+20 pts (or +10 pts if nationality ≥ 33.3%)",
+    "c6Btn": "C6 · Strategic Economic Priorities (SEP)",
+    "c6Sub": "+10 pts (MOM-supported firm program)",
+    "breakdownTitle": "Score Breakdown",
+    "bdC1": "C1 Salary",
+    "bdC2": "C2 Qualif.",
+    "bdC3": "C3 Diversity",
+    "bdC4": "C4 Local",
+    "bdC5": "C5 SOL",
+    "bdC6": "C6 SEP",
+    "hintExempt": "Salary ≥ S$22,500/mo qualifies for COMPASS exemption (Stage 1 met).",
+    "hintStage1": "Raise salary by S${d}/mo to clear Stage 1 qualifying floor (S${floor}).",
+    "hintNeedPts": "Need {n} more pts. +{c1up} pts available at S${target}/mo (+S${gap}/mo).",
+    "hintNeedPtsNoC1": "Need {n} more pts via Qualifications, Diversity, Local PMET share, or C5/C6.",
+    "hintPassed": "Meets both Stage 1 floor and 40-pt COMPASS threshold ({f} foundational + {b} bonus).",
+    "c5CappedNote": "C5 reduced to +10 pts because firm nationality share is ≥ 33.3%.",
+    "shareBtn": "Share result",
+    "shareCopied": "Result summary copied.",
+    "shareFailed": "Unable to share or copy summary.",
+    "reset": "Reset",
+    "resetDone": "Reset to baseline.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only — not official legal, immigration, or tax advice. Based on Singapore MOM EP & COMPASS 2025–2026 rules.",
+    "scheduleHeading": "MOM Effective Schedule",
+    "schedule2025": "2025–2026 Active (S$5,600 / S$6,200 floor)",
+    "schedule2027": "Jan 2027+ Upcoming (S$6,000 / S$6,600 floor)",
+    "scheduleNote": "MOM updates EP qualifying salaries and C1 sector benchmarks periodically. Use 2027+ to preview upcoming Jan 1, 2027 new-application floors.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "For Singapore Employment Pass (EP) & COMPASS self-assessment only (SG). Calculations run locally in your browser using published MOM Stage 1 floors, C1 sector/age benchmarks, C2–C4 criteria, C5–C6 bonuses, and the S$22,500 exemption rule. Official verification requires the MOM myMOM Self-Assessment Tool (SAT).",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "appTitle": "新加坡 EP COMPASS",
+    "docTitle": "新加坡 EP COMPASS 40 分自检",
+    "regionBadge": "仅限新加坡 SG",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "说明与规则",
+    "close": "关闭",
+    "heroLabel": "COMPASS 评估总分",
+    "ptsUnit": "分",
+    "passTarget": "40 分及格",
+    "statusPass": "达标（≥ 40 分）",
+    "statusNear": "尚差 {n} 分",
+    "statusFail": "未达 40 分（差 {n} 分）",
+    "statusExempt": "豁免 COMPASS（≥ S$22,500）",
+    "statusStage1Fail": "未达第一阶段起薪门槛",
+    "stage1Label": "第一阶段 EP 起薪门槛",
+    "stage1Met": "已达标（+S${d}/月）",
+    "stage1Short": "尚差 S${d}/月（最低 S${floor}）",
+    "c1RefLabel": "C1 薪资基准（{age} 岁）",
+    "c1RefVal": "10 分: S${p65} · 20 分: S${p90}",
+    "salaryLabel": "固定月薪（SGD）",
+    "ageLabel": "年龄（岁）",
+    "sectorLabel": "所属行业类别",
+    "sectorIct": "信息与通信（ICT / 科技）",
+    "sectorFinance": "金融服务业",
+    "sectorProf": "专业服务业",
+    "sectorWholesale": "批发贸易业",
+    "sectorManufacturing": "制造业",
+    "sectorOther": "医疗及其他服务业",
+    "c2Label": "C2 · 学历资质",
+    "c2None": "非本科同等学历",
+    "c2NoneSub": "0 分",
+    "c2Degree": "本科同等学历",
+    "c2DegreeSub": "10 分",
+    "c2Top": "顶尖学府",
+    "c2TopSub": "20 分",
+    "c3Label": "C3 · 公司国籍多元化",
+    "c3Small": "<25 名 PMET",
+    "c3SmallSub": "默认 10 分",
+    "c3Lt5": "< 5%",
+    "c3Lt5Sub": "20 分",
+    "c3Mid": "5%–24%",
+    "c3MidSub": "10 分",
+    "c3High25": "25%–32%",
+    "c3High25Sub": "0 分",
+    "c3High33": "≥ 33.3%",
+    "c3High33Sub": "0 分（C5 封顶）",
+    "c4Label": "C4 · 支持本地就业比例",
+    "c4Small": "<25 名 PMET",
+    "c4SmallSub": "默认 10 分",
+    "c4P50": "≥ 第 50 百分位",
+    "c4P50Sub": "20 分",
+    "c4P20": "第 20–49 百分位",
+    "c4P20Sub": "10 分",
+    "c4Lt20": "< 第 20 百分位",
+    "c4Lt20Sub": "0 分",
+    "bonusLabel": "C5 & C6 · 额外加分项",
+    "c5Btn": "C5 · 紧缺职业清单（SOL）",
+    "c5Sub": "+20 分（若同国籍比例 ≥ 33.3% 则减为 +10 分）",
+    "c6Btn": "C6 · 战略经济优先计划（SEP）",
+    "c6Sub": "+10 分（参与新加坡政府合作项目企业）",
+    "breakdownTitle": "各维度得分明细",
+    "bdC1": "C1 薪资",
+    "bdC2": "C2 学历",
+    "bdC3": "C3 多元化",
+    "bdC4": "C4 本地雇员",
+    "bdC5": "C5 紧缺职业",
+    "bdC6": "C6 战略计划",
+    "hintExempt": "固定月薪 ≥ S$22,500 可豁免 COMPASS 评分（已满足第一阶段门槛）。",
+    "hintStage1": "固定月薪需再增加 S${d}/月 方可达到第一阶段最低门槛（S${floor}）。",
+    "hintNeedPts": "距离及格尚差 {n} 分。月薪达 S${target}（+S${gap}）可额外获得 C1 +{c1up} 分。",
+    "hintNeedPtsNoC1": "尚差 {n} 分，可通过学历、公司多元化、本地 PMET 比例或 C5/C6 补足。",
+    "hintPassed": "同时满足第一阶段起薪与 40 分 COMPASS 门槛（基础 {f} 分 + 加分 {b} 分）。",
+    "c5CappedNote": "因同国籍 PMET 占比 ≥ 33.3%，C5 加分自动折半为 +10 分。",
+    "shareBtn": "分享结果",
+    "shareCopied": "已复制评估结果摘要。",
+    "shareFailed": "无法分享或复制结果摘要。",
+    "reset": "重置",
+    "resetDone": "已重置为默认示例。",
+    "undo": "撤销",
+    "disclaimerShort": "仅供参考（本机试算），不构成正式法律、税务或移民意见。依据新加坡 MOM 2025–2026 EP 与 COMPASS 公开规范。",
+    "scheduleHeading": "MOM 生效时间表",
+    "schedule2025": "2025–2026 现行标准（S$5,600 / S$6,200 起）",
+    "schedule2027": "2027 年 1 月起新标（S$6,000 / S$6,600 起）",
+    "scheduleNote": "MOM 会定期上调 EP 起薪门槛与 C1 行业基准。可切换至 2027+ 提前试算 2027 年 1 月起的新申请门槛。",
+    "regionHeading": "适用地区与免责声明",
+    "regionNotice": "仅限新加坡 Employment Pass（EP）与 COMPASS 40 分自检使用（SG）。所有计算均在本地浏览器完成，依据 MOM 第一阶段年龄起薪、C1 行业/年龄基准、C2–C4 基础项、C5–C6 加分项及 S$22,500 豁免规则。正式申请请以 MOM 官方 myMOM 自检工具（SAT）为准。",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsAria": "查看 TaiOne 的其他应用（在新标签页打开）",
+    "feedback": "反馈问题／建议／许愿",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return undefined;
+    if (parts.includes('hans')) return 'zh-CN';
+    if (parts.some(part => ['tw', 'hk', 'mo'].includes(part))) return undefined;
+    return 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Singapore MOM Employment Pass (EP) & COMPASS 40-point assessment model.
+// Covers 2025-2026 active thresholds and Jan 2027+ upcoming MOM schedule.
+// Note: Official MOM C1 benchmarks vary by exact SSIC subsector and birth year;
+// this model uses published MOM anchor points (ages 23, 30, 45+) with linear interpolation.
+
+const COMPASS_PASS_SCORE = 40;
+const COMPASS_EXEMPT_SALARY = 22500;
+
+const STAGE1_FLOORS = Object.freeze({
+  '2025-2026': Object.freeze({
+    general: Object.freeze({ min23: 5600, max45: 10700 }),
+    finance: Object.freeze({ min23: 6200, max45: 11800 })
+  }),
+  '2027+': Object.freeze({
+    general: Object.freeze({ min23: 6000, max45: 11500 }),
+    finance: Object.freeze({ min23: 6600, max45: 12700 })
+  })
+});
+
+// C1 benchmarks: [age23, age30, age45] for 65th percentile (10 pts) and 90th percentile (20 pts).
+const C1_BENCHMARKS = Object.freeze({
+  '2025-2026': Object.freeze({
+    ict: Object.freeze({ p65: [6939, 8971, 9430], p90: [9778, 13959, 17937] }),
+    finance: Object.freeze({ p65: [7680, 11500, 19688], p90: [10957, 17472, 31432] }),
+    prof: Object.freeze({ p65: [6175, 8007, 9214], p90: [9589, 13873, 18440] }),
+    wholesale: Object.freeze({ p65: [5749, 7324, 8012], p90: [8511, 11168, 14310] }),
+    manufacturing: Object.freeze({ p65: [5640, 7105, 7902], p90: [8020, 10612, 13440] }),
+    other: Object.freeze({ p65: [5352, 6800, 7800], p90: [7106, 9800, 13200] })
+  }),
+  '2027+': Object.freeze({
+    ict: Object.freeze({ p65: [7033, 9226, 9881], p90: [9968, 14204, 17041] }),
+    finance: Object.freeze({ p65: [8000, 12100, 20600], p90: [11500, 18300, 32600] }),
+    prof: Object.freeze({ p65: [6500, 8283, 9510], p90: [9693, 14316, 18102] }),
+    wholesale: Object.freeze({ p65: [5904, 7629, 8350], p90: [8530, 11492, 14642] }),
+    manufacturing: Object.freeze({ p65: [5810, 7362, 8120], p90: [8250, 10916, 13850] }),
+    other: Object.freeze({ p65: [5636, 7150, 8200], p90: [7624, 10300, 13800] })
+  })
+});
+
+const SECTORS = Object.freeze(['ict', 'finance', 'prof', 'wholesale', 'manufacturing', 'other']);
+const C2_OPTIONS = Object.freeze(['none', 'degree', 'top']);
+const C3_OPTIONS = Object.freeze(['small', 'lt5', '5to24', '25to32', 'gte33']);
+const C4_OPTIONS = Object.freeze(['small', 'p50', 'p20', 'lt20']);
+const SCHEDULES = Object.freeze(['2025-2026', '2027+']);
+
+function clampNum(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeInput(raw = {}) {
+  const schedule = SCHEDULES.includes(raw.schedule) ? raw.schedule : '2025-2026';
+  const sector = SECTORS.includes(raw.sector) ? raw.sector : 'ict';
+  const age = Math.round(clampNum(raw.age, 20, 65, 30));
+  const salary = Math.round(clampNum(raw.salary, 1000, 50000, 9500));
+  const c2 = C2_OPTIONS.includes(raw.c2) ? raw.c2 : 'degree';
+  const c3 = C3_OPTIONS.includes(raw.c3) ? raw.c3 : 'lt5';
+  const c4 = C4_OPTIONS.includes(raw.c4) ? raw.c4 : 'p50';
+  const c5Sol = Boolean(raw.c5Sol);
+  const c6Sep = Boolean(raw.c6Sep);
+  return { schedule, sector, age, salary, c2, c3, c4, c5Sol, c6Sep };
+}
+
+function getStage1Floor(age, sector, schedule = '2025-2026') {
+  const cfg = STAGE1_FLOORS[schedule] || STAGE1_FLOORS['2025-2026'];
+  const band = sector === 'finance' ? cfg.finance : cfg.general;
+  const clampedAge = Math.min(45, Math.max(23, age));
+  return Math.round(band.min23 + ((clampedAge - 23) / 22) * (band.max45 - band.min23));
+}
+
+function interpolateBenchmark(anchors, age) {
+  const [a23, a30, a45] = anchors;
+  if (age <= 23) return a23;
+  if (age >= 45) return a45;
+  if (age <= 30) {
+    return Math.round(a23 + ((age - 23) / 7) * (a30 - a23));
+  }
+  return Math.round(a30 + ((age - 30) / 15) * (a45 - a30));
+}
+
+function getC1Benchmarks(age, sector, schedule = '2025-2026') {
+  const table = (C1_BENCHMARKS[schedule] || C1_BENCHMARKS['2025-2026'])[sector] || C1_BENCHMARKS['2025-2026'].ict;
+  return {
+    p65: interpolateBenchmark(table.p65, age),
+    p90: interpolateBenchmark(table.p90, age)
+  };
+}
+
+function evaluateCompass(raw = {}) {
+  const cfg = normalizeInput(raw);
+  const stage1Floor = getStage1Floor(cfg.age, cfg.sector, cfg.schedule);
+  const stage1Met = cfg.salary >= stage1Floor;
+  const stage1Delta = cfg.salary - stage1Floor;
+  const isCompassExempt = cfg.salary >= COMPASS_EXEMPT_SALARY;
+
+  const benchmarks = getC1Benchmarks(cfg.age, cfg.sector, cfg.schedule);
+  const c1 = cfg.salary >= benchmarks.p90 ? 20 : cfg.salary >= benchmarks.p65 ? 10 : 0;
+
+  const c2 = cfg.c2 === 'top' ? 20 : cfg.c2 === 'degree' ? 10 : 0;
+  const c3 = cfg.c3 === 'lt5' ? 20 : (cfg.c3 === 'small' || cfg.c3 === '5to24') ? 10 : 0;
+  const c4 = cfg.c4 === 'p50' ? 20 : (cfg.c4 === 'small' || cfg.c4 === 'p20') ? 10 : 0;
+
+  // MOM rule: C5 SOL awards +20 pts, reduced to +10 pts if applicant's nationality >= 1/3 (33.3%) of firm PMETs.
+  const c5Capped = cfg.c3 === 'gte33';
+  const c5 = cfg.c5Sol ? (c5Capped ? 10 : 20) : 0;
+  const c6 = cfg.c6Sep ? 10 : 0;
+
+  const foundational = c1 + c2 + c3 + c4;
+  const bonus = c5 + c6;
+  const total = foundational + bonus;
+  const pointsShort = Math.max(0, COMPASS_PASS_SCORE - total);
+
+  let status = 'fail';
+  if (!stage1Met) {
+    status = 'fail_stage1';
+  } else if (isCompassExempt) {
+    status = 'exempt';
+  } else if (total >= COMPASS_PASS_SCORE) {
+    status = 'pass';
+  } else if (total >= 30) {
+    status = 'near';
+  } else {
+    status = 'fail';
+  }
+
+  return {
+    config: cfg,
+    stage1Floor,
+    stage1Met,
+    stage1Delta,
+    isCompassExempt,
+    benchmarks,
+    gapToC1Ten: Math.max(0, benchmarks.p65 - cfg.salary),
+    gapToC1Twenty: Math.max(0, benchmarks.p90 - cfg.salary),
+    c5Capped,
+    points: {
+      c1,
+      c2,
+      c3,
+      c4,
+      c5,
+      c6,
+      foundational,
+      bonus,
+      total
+    },
+    passThreshold: COMPASS_PASS_SCORE,
+    pointsShort,
+    passed: stage1Met && (isCompassExempt || total >= COMPASS_PASS_SCORE),
+    status
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    COMPASS_PASS_SCORE,
+    COMPASS_EXEMPT_SALARY,
+    SECTORS,
+    C2_OPTIONS,
+    C3_OPTIONS,
+    C4_OPTIONS,
+    SCHEDULES,
+    normalizeInput,
+    getStage1Floor,
+    getC1Benchmarks,
+    evaluateCompass
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'sg-compass-check.language';
+const stateKey = 'sg-compass-check.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  schedule: '2025-2026',
+  sector: 'ict',
+  age: 30,
+  salary: 9500,
+  c2: 'degree',
+  c3: 'lt5',
+  c4: 'p50',
+  c5Sol: false,
+  c6Sep: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:sg-compass-check:v002:' + stateKey);
+    if (!raw) return normalizeInput(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeInput(DEFAULT_STATE);
+    return normalizeInput(parsed);
+  } catch {
+    return normalizeInput(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:sg-compass-check:v002:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:sg-compass-check:v002:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatSgd(amount) {
+  return Math.round(amount).toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.docTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'sg-compass-check', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:sg-compass-check:v002:' + storageKey, choice);
+    else localStorage.removeItem('archive:sg-compass-check:v002:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderScoreBar(result) {
+  const svg = el('scoreBarSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 44;
+  const maxScale = 80;
+  const padX = 12;
+  const barY = 12;
+  const barH = 14;
+  const barW = W - padX * 2;
+  const xOf = pts => padX + (Math.min(maxScale, Math.max(0, pts)) / maxScale) * barW;
+
+  const nodes = [];
+  nodes.push(svgEl('rect', {
+    x: padX, y: barY, width: barW, height: barH, rx: 7, fill: '#e2e0d5'
+  }));
+
+  const p = result.points;
+  const foundW = (Math.min(maxScale, p.foundational) / maxScale) * barW;
+  const bonusStart = p.foundational;
+  const bonusEnd = Math.min(maxScale, p.total);
+  const bonusW = ((bonusEnd - bonusStart) / maxScale) * barW;
+
+  const mainColor = !result.stage1Met ? '#a63429'
+    : (result.passed ? '#2f5746' : (p.total >= 30 ? '#9a5b13' : '#a63429'));
+
+  if (foundW > 0) {
+    nodes.push(svgEl('rect', {
+      x: padX, y: barY, width: foundW, height: barH, rx: 7, fill: mainColor
+    }));
+  }
+  if (bonusW > 0) {
+    nodes.push(svgEl('rect', {
+      x: xOf(bonusStart), y: barY, width: bonusW, height: barH, rx: 4, fill: '#d9a441'
+    }));
+  }
+
+  // 40-point threshold marker line
+  const x40 = xOf(40);
+  nodes.push(svgEl('line', {
+    x1: x40, y1: 6, x2: x40, y2: 30,
+    stroke: '#252f28', 'stroke-width': 2
+  }));
+  nodes.push(svgEl('text', {
+    x: x40, y: 40, 'text-anchor': 'middle',
+    fill: '#252f28', 'font-size': 10.5, 'font-weight': 700
+  }, '40'));
+
+  for (const mark of [0, 20, 60, 80]) {
+    nodes.push(svgEl('text', {
+      x: xOf(mark), y: 40,
+      'text-anchor': mark === 0 ? 'start' : mark === 80 ? 'end' : 'middle',
+      fill: '#58635b', 'font-size': 10
+    }, String(mark)));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function buildActionHint(result, t) {
+  if (result.isCompassExempt && result.stage1Met) return t.hintExempt;
+  if (!result.stage1Met) {
+    return t.hintStage1
+      .replace('{d}', formatSgd(Math.abs(result.stage1Delta)))
+      .replace('{floor}', formatSgd(result.stage1Floor));
+  }
+  if (result.passed) {
+    const base = t.hintPassed
+      .replace('{f}', String(result.points.foundational))
+      .replace('{b}', String(result.points.bonus));
+    return result.c5Capped && result.config.c5Sol ? `${base} ${t.c5CappedNote}` : base;
+  }
+  if (result.gapToC1Ten > 0) {
+    return t.hintNeedPts
+      .replace('{n}', String(result.pointsShort))
+      .replace('{c1up}', '10')
+      .replace('{target}', formatSgd(result.benchmarks.p65))
+      .replace('{gap}', formatSgd(result.gapToC1Ten));
+  }
+  if (result.gapToC1Twenty > 0) {
+    return t.hintNeedPts
+      .replace('{n}', String(result.pointsShort))
+      .replace('{c1up}', '10')
+      .replace('{target}', formatSgd(result.benchmarks.p90))
+      .replace('{gap}', formatSgd(result.gapToC1Twenty));
+  }
+  return t.hintNeedPtsNoC1.replace('{n}', String(result.pointsShort));
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateCompass(state);
+  state = result.config;
+
+  const pill = el('statusPill');
+  pill.dataset.status = result.status;
+  if (result.status === 'fail_stage1') pill.textContent = t.statusStage1Fail;
+  else if (result.status === 'exempt') pill.textContent = t.statusExempt;
+  else if (result.status === 'pass') pill.textContent = t.statusPass;
+  else if (result.status === 'near') pill.textContent = t.statusNear.replace('{n}', String(result.pointsShort));
+  else pill.textContent = t.statusFail.replace('{n}', String(result.pointsShort));
+
+  el('scoreValue').textContent = String(result.points.total);
+
+  const s1Text = result.stage1Met
+    ? t.stage1Met.replace('{d}', formatSgd(result.stage1Delta))
+    : t.stage1Short.replace('{d}', formatSgd(Math.abs(result.stage1Delta))).replace('{floor}', formatSgd(result.stage1Floor));
+  el('stage1Value').textContent = `S$${formatSgd(result.stage1Floor)} · ${s1Text}`;
+
+  el('c1RefLabel').textContent = t.c1RefLabel.replace('{age}', String(state.age));
+  el('c1RefValue').textContent = t.c1RefVal
+    .replace('{p65}', formatSgd(result.benchmarks.p65))
+    .replace('{p90}', formatSgd(result.benchmarks.p90));
+
+  const salaryInput = el('salary');
+  if (document.activeElement !== salaryInput) salaryInput.value = String(state.salary);
+  el('salaryRange').value = String(Math.min(25000, Math.max(3000, state.salary)));
+
+  const ageInput = el('age');
+  if (document.activeElement !== ageInput) ageInput.value = String(state.age);
+  el('sector').value = state.sector;
+
+  for (const btn of document.querySelectorAll('[data-c2]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.c2 === state.c2));
+  }
+  for (const btn of document.querySelectorAll('[data-c3]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.c3 === state.c3));
+  }
+  for (const btn of document.querySelectorAll('[data-c4]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.c4 === state.c4));
+  }
+  for (const btn of document.querySelectorAll('[data-schedule]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.schedule === state.schedule));
+  }
+  el('c5Toggle').setAttribute('aria-pressed', String(state.c5Sol));
+  el('c6Toggle').setAttribute('aria-pressed', String(state.c6Sep));
+
+  el('schedulePill').textContent = state.schedule;
+  el('bdC1').textContent = String(result.points.c1);
+  el('bdC2').textContent = String(result.points.c2);
+  el('bdC3').textContent = String(result.points.c3);
+  el('bdC4').textContent = String(result.points.c4);
+  el('bdC5').textContent = '+' + result.points.c5;
+  el('bdC6').textContent = '+' + result.points.c6;
+  el('actionHint').textContent = buildActionHint(result, t);
+
+  renderScoreBar(result);
+}
+
+// Event wiring
+function updateState(patch) {
+  state = normalizeInput({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+el('salaryDown').onclick = () => updateState({ salary: state.salary - 500 });
+el('salaryUp').onclick = () => updateState({ salary: state.salary + 500 });
+el('salary').oninput = () => {
+  const v = Number(el('salary').value);
+  if (Number.isFinite(v) && v >= 1000) updateState({ salary: v });
+};
+el('salary').onblur = () => { el('salary').value = String(state.salary); };
+el('salaryRange').oninput = () => updateState({ salary: Number(el('salaryRange').value) });
+
+el('ageDown').onclick = () => updateState({ age: state.age - 1 });
+el('ageUp').onclick = () => updateState({ age: state.age + 1 });
+el('age').oninput = () => {
+  const v = Number(el('age').value);
+  if (Number.isFinite(v) && v >= 20 && v <= 65) updateState({ age: v });
+};
+el('age').onblur = () => { el('age').value = String(state.age); };
+
+el('sector').onchange = () => updateState({ sector: el('sector').value });
+
+for (const btn of document.querySelectorAll('[data-c2]')) {
+  btn.onclick = () => updateState({ c2: btn.dataset.c2 });
+}
+for (const btn of document.querySelectorAll('[data-c3]')) {
+  btn.onclick = () => updateState({ c3: btn.dataset.c3 });
+}
+for (const btn of document.querySelectorAll('[data-c4]')) {
+  btn.onclick = () => updateState({ c4: btn.dataset.c4 });
+}
+for (const btn of document.querySelectorAll('[data-schedule]')) {
+  btn.onclick = () => updateState({ schedule: btn.dataset.schedule });
+}
+
+el('c5Toggle').onclick = () => updateState({ c5Sol: !state.c5Sol });
+el('c6Toggle').onclick = () => updateState({ c6Sep: !state.c6Sep });
+
+el('shareBtn').onclick = async () => {
+  const code = currentLang();
+  const t = messages[code];
+  const r = evaluateCompass(state);
+  const sectorMap = {
+    ict: t.sectorIct,
+    finance: t.sectorFinance,
+    prof: t.sectorProf,
+    wholesale: t.sectorWholesale,
+    manufacturing: t.sectorManufacturing,
+    other: t.sectorOther
+  };
+  const stage1Text = r.stage1Met
+    ? t.stage1Met.replace('{d}', formatSgd(r.stage1Delta))
+    : t.stage1Short.replace('{d}', formatSgd(Math.abs(r.stage1Delta))).replace('{floor}', formatSgd(r.stage1Floor));
+  const statusText = el('statusPill').textContent;
+  const summary = t.summaryTemplate
+    .replace('{schedule}', r.config.schedule)
+    .replace('{sector}', sectorMap[r.config.sector] || r.config.sector)
+    .replace('{age}', String(r.config.age))
+    .replace('{salary}', formatSgd(r.config.salary))
+    .replace('{floor}', formatSgd(r.stage1Floor))
+    .replace('{stage1}', stage1Text)
+    .replace('{total}', String(r.points.total))
+    .replace('{status}', statusText)
+    .replace('{c1}', String(r.points.c1))
+    .replace('{c2}', String(r.points.c2))
+    .replace('{c3}', String(r.points.c3))
+    .replace('{c4}', String(r.points.c4))
+    .replace('{c5}', String(r.points.c5))
+    .replace('{c6}', String(r.points.c6));
+  const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+  const payload = url ? `${summary}\n${url}` : summary;
+
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share(url ? { title: t.docTitle, text: summary, url } : { title: t.docTitle, text: summary });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(payload);
+      showToast(t.shareCopied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = payload;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.shareCopied : t.shareFailed);
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeInput(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeInput(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'sg-compass-check-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey === event.metaKey || event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

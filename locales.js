@@ -118,7 +118,10 @@ const messages = {
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
     "summaryTemplate": "SG EP COMPASS Self-Check ({schedule})\nSector: {sector} · Age: {age} · Fixed Salary: S${salary}/mo\nStage 1 Floor: S${floor} ({stage1})\nCOMPASS Score: {total} / 40 pts ({status})\nBreakdown: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
-    "shareApp": "Share this app"
+    "shareApp": "Share this app",
+    "reviewDueNotice": "Threshold schedule reached its review date ({date}). Calculations remain open — verify latest EP floors and C1 benchmarks on MOM's official site.",
+    "inputInvalidSalary": "Enter a whole monthly salary between S$0 and S$50,000.",
+    "inputInvalidAge": "Enter a whole age between 18 and 70."
   },
   "zh-CN": {
     "name": "简体中文",
@@ -235,7 +238,10 @@ const messages = {
     "updated": "新版已下载，下次打开时生效。",
     "updateFailed": "更新失败，请检查网络后重试。",
     "summaryTemplate": "新加坡 EP COMPASS 自检（{schedule}）\n行业: {sector} · 年龄: {age} 岁 · 固定月薪: S${salary}\n第一阶段门槛: S${floor}（{stage1}）\nCOMPASS 总分: {total} / 40 分（{status}）\n明细: C1 {c1} + C2 {c2} + C3 {c3} + C4 {c4} + C5 {c5} + C6 {c6}",
-    "shareApp": "分享这个 App"
+    "shareApp": "分享这个 App",
+    "reviewDueNotice": "当前法规则表已达复核日期（{date}）。试算功能维持开放，请至新加坡 MOM 官网核对最新 EP 起薪与 C1 基准。",
+    "inputInvalidSalary": "请输入 S$0 至 S$50,000 之间的整数固定月薪。",
+    "inputInvalidAge": "请输入 18 至 70 之间的整数年龄。"
   }
 };
 

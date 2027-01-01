@@ -12,6 +12,9 @@
 
 ## ⭐ 核心決策與踩坑解法
 - `locales.js` 的 `matchLanguage` 須特別處理 `zh-SG`／`zh-Hans` → `zh-CN`，而 `zh-TW`／`zh-HK`／`zh-Hant` 依 `(A)` 類 `[en, zh-CN]` 規範回退 `en`。
+- `calculator-kit` 之 `lookup.exact` 會原樣回傳 JSON 欄位（字串），在輸出數值欄位（如 `c2`、`c3`、`c4`、`passThreshold`）須經 `math.add(..., { int: "0" })` 強制轉為 `BigInt`，以保證與 `calc.js` 數值型別一致。
+- `calculator-kit` 換代維持既有 `sg-compass-check.state.v1` 與 `sg-compass-check.language` 儲存鍵；`calc.js` 保持零重複公式之薄轉接層，並將 `reviewDue` 黃條與 `LAW_META` 明確導出（`2027-01-01` 不因換代順延）。
 
 ## 📥 近期收件區
+- 2027-01-01：`v004` 完成 A 軌 `calculator-kit` 同位取代（2,818 組三方對拍 0 差異、10/10 獨立 Oracle、7/7 R230、0 error / 0 warn、8/8 smoke、自評 94/100），完整保留 `origin/main` `v003` `#helpShareApp`（移除 `window.prompt`）與 `SG-COMPASS-CHECK-P2-001` 滑桿修正。
 - 2026-12-27：Phase 2 `v001 · Beta` 初版建置完成並通過本機全數驗收，待 GH 發布員統一建倉與上線。

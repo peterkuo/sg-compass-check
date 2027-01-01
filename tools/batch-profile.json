@@ -1,0 +1,59 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "SG-EP-AMOUNT-001: Whole non-negative SGD fixed monthly salary 0..50,000 rejecting fractions, negatives, and malformed separators",
+      "regional": true
+    },
+    "salaryField": {
+      "kind": "field",
+      "basis": "SG-EP-FIELD-SALARY-001: Invalid salary retracts derived COMPASS total and recovers cleanly",
+      "regional": true
+    },
+    "ageField": {
+      "kind": "field",
+      "basis": "SG-EP-FIELD-AGE-001: Age must be integer 18..70; out-of-range retracts Stage 1 floor",
+      "regional": true
+    },
+    "stage1GeneralAge23Floor": {
+      "kind": "boundary",
+      "basis": "SG-S1-GEN-23: General sector age 23 qualifying floor S$5,600 (2025-2026)",
+      "regional": true
+    },
+    "c1IctAge30P65Threshold": {
+      "kind": "boundary",
+      "basis": "SG-C1-ICT-30-P65: ICT age 30 65th percentile threshold S$8,971 awards 10 pts",
+      "regional": true
+    },
+    "compassExemptionThreshold": {
+      "kind": "boundary",
+      "basis": "SG-EXEMPT-22500: Fixed monthly salary >= S$22,500 exempts candidate from COMPASS",
+      "regional": true
+    },
+    "scheduleYearSwitch2027": {
+      "kind": "boundary",
+      "basis": "SG-RULE-2027-SWITCH: General age 23 floor rises from S$5,600 on 2026-12-31 to S$6,000 on 2027-01-01",
+      "regional": true
+    }
+  }
+}

@@ -23,6 +23,7 @@ const DEFAULT_STATE = Object.freeze({
 });
 
 let state = loadState();
+let invalidField = null;
 let lastUndoSnapshot = null;
 let toastTimer = 0;
 
@@ -86,6 +87,20 @@ function formatSgd(amount) {
   return Math.round(amount).toLocaleString('en-US');
 }
 
+function renderReviewBanner(t) {
+  const banner = el('reviewDueBanner');
+  const textNode = el('reviewDueText');
+  if (!banner || !textNode) return;
+  const notice = getReviewNotice(new Date());
+  if (notice.due) {
+    textNode.textContent = t.reviewDueNotice.replace('{date}', notice.reviewDue);
+    banner.hidden = false;
+  } else {
+    banner.hidden = true;
+    textNode.textContent = '';
+  }
+}
+
 function translate() {
   const code = currentLang();
   const t = messages[code];
@@ -142,7 +157,6 @@ function renderScoreBar(result) {
   const svg = el('scoreBarSvg');
   if (!svg) return;
   const W = 600;
-  const H = 44;
   const maxScale = 80;
   const padX = 12;
   const barY = 12;
@@ -155,27 +169,28 @@ function renderScoreBar(result) {
     x: padX, y: barY, width: barW, height: barH, rx: 7, fill: '#e2e0d5'
   }));
 
-  const p = result.points;
-  const foundW = (Math.min(maxScale, p.foundational) / maxScale) * barW;
-  const bonusStart = p.foundational;
-  const bonusEnd = Math.min(maxScale, p.total);
-  const bonusW = ((bonusEnd - bonusStart) / maxScale) * barW;
+  if (result) {
+    const p = result.points;
+    const foundW = (Math.min(maxScale, p.foundational) / maxScale) * barW;
+    const bonusStart = p.foundational;
+    const bonusEnd = Math.min(maxScale, p.total);
+    const bonusW = ((bonusEnd - bonusStart) / maxScale) * barW;
 
-  const mainColor = !result.stage1Met ? '#a63429'
-    : (result.passed ? '#2f5746' : (p.total >= 30 ? '#9a5b13' : '#a63429'));
+    const mainColor = !result.stage1Met ? '#a63429'
+      : (result.passed ? '#2f5746' : (p.total >= 30 ? '#9a5b13' : '#a63429'));
 
-  if (foundW > 0) {
-    nodes.push(svgEl('rect', {
-      x: padX, y: barY, width: foundW, height: barH, rx: 7, fill: mainColor
-    }));
+    if (foundW > 0) {
+      nodes.push(svgEl('rect', {
+        x: padX, y: barY, width: foundW, height: barH, rx: 7, fill: mainColor
+      }));
+    }
+    if (bonusW > 0) {
+      nodes.push(svgEl('rect', {
+        x: xOf(bonusStart), y: barY, width: bonusW, height: barH, rx: 4, fill: '#d9a441'
+      }));
+    }
   }
-  if (bonusW > 0) {
-    nodes.push(svgEl('rect', {
-      x: xOf(bonusStart), y: barY, width: bonusW, height: barH, rx: 4, fill: '#d9a441'
-    }));
-  }
 
-  // 40-point threshold marker line
   const x40 = xOf(40);
   nodes.push(svgEl('line', {
     x1: x40, y1: 6, x2: x40, y2: 30,
@@ -227,9 +242,40 @@ function buildActionHint(result, t) {
   return t.hintNeedPtsNoC1.replace('{n}', String(result.pointsShort));
 }
 
+function renderInvalidState(t) {
+  const pill = el('statusPill');
+  pill.dataset.status = 'fail';
+  pill.textContent = invalidField === 'age' ? t.inputInvalidAge : t.inputInvalidSalary;
+  el('scoreValue').textContent = '—';
+  el('stage1Value').textContent = '—';
+  el('c1RefLabel').textContent = t.c1RefLabel.replace('{age}', String(state.age));
+  el('c1RefValue').textContent = '—';
+  for (const id of ['bdC1', 'bdC2', 'bdC3', 'bdC4', 'bdC5', 'bdC6']) el(id).textContent = '—';
+  el('actionHint').textContent = invalidField === 'age' ? t.inputInvalidAge : t.inputInvalidSalary;
+  el('shareBtn').disabled = true;
+  el('salaryError').hidden = invalidField !== 'salary';
+  el('salaryError').textContent = invalidField === 'salary' ? t.inputInvalidSalary : '';
+  el('ageError').hidden = invalidField !== 'age';
+  el('ageError').textContent = invalidField === 'age' ? t.inputInvalidAge : '';
+  renderScoreBar(null);
+  renderReviewBanner(t);
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
+
+  if (invalidField) {
+    renderInvalidState(t);
+    return;
+  }
+
+  el('salaryError').hidden = true;
+  el('salaryError').textContent = '';
+  el('ageError').hidden = true;
+  el('ageError').textContent = '';
+  el('shareBtn').disabled = false;
+
   const result = evaluateCompass(state);
   state = result.config;
 
@@ -255,7 +301,7 @@ function render() {
 
   const salaryInput = el('salary');
   if (document.activeElement !== salaryInput) salaryInput.value = String(state.salary);
-  el('salaryRange').value = String(Math.min(25000, Math.max(3000, state.salary)));
+  syncAmountRange(el('salaryRange'), state.salary, 0, Math.min(50000, Math.max(25000, state.salary + 100)), 100);
 
   const ageInput = el('age');
   if (document.activeElement !== ageInput) ageInput.value = String(state.age);
@@ -286,10 +332,11 @@ function render() {
   el('actionHint').textContent = buildActionHint(result, t);
 
   renderScoreBar(result);
+  renderReviewBanner(t);
 }
 
-// Event wiring
 function updateState(patch) {
+  invalidField = null;
   state = normalizeInput({ ...state, ...patch });
   saveState();
   render();
@@ -298,19 +345,37 @@ function updateState(patch) {
 el('salaryDown').onclick = () => updateState({ salary: state.salary - 500 });
 el('salaryUp').onclick = () => updateState({ salary: state.salary + 500 });
 el('salary').oninput = () => {
-  const v = Number(el('salary').value);
-  if (Number.isFinite(v) && v >= 1000) updateState({ salary: v });
+  const raw = el('salary').value.trim();
+  const check = evaluateStrict({ ...state, salary: raw });
+  if (check.ok) {
+    updateState({ salary: Number(raw) });
+  } else {
+    invalidField = 'salary';
+    render();
+  }
 };
-el('salary').onblur = () => { el('salary').value = String(state.salary); };
+el('salary').onblur = () => {
+  if (invalidField === 'salary') return;
+  el('salary').value = String(state.salary);
+};
 el('salaryRange').oninput = () => updateState({ salary: Number(el('salaryRange').value) });
 
 el('ageDown').onclick = () => updateState({ age: state.age - 1 });
 el('ageUp').onclick = () => updateState({ age: state.age + 1 });
 el('age').oninput = () => {
-  const v = Number(el('age').value);
-  if (Number.isFinite(v) && v >= 20 && v <= 65) updateState({ age: v });
+  const raw = el('age').value.trim();
+  const check = evaluateStrict({ ...state, age: raw });
+  if (check.ok) {
+    updateState({ age: Number(raw) });
+  } else {
+    invalidField = 'age';
+    render();
+  }
 };
-el('age').onblur = () => { el('age').value = String(state.age); };
+el('age').onblur = () => {
+  if (invalidField === 'age') return;
+  el('age').value = String(state.age);
+};
 
 el('sector').onchange = () => updateState({ sector: el('sector').value });
 
@@ -331,6 +396,7 @@ el('c5Toggle').onclick = () => updateState({ c5Sol: !state.c5Sol });
 el('c6Toggle').onclick = () => updateState({ c6Sep: !state.c6Sep });
 
 el('shareBtn').onclick = async () => {
+  if (invalidField) return;
   const code = currentLang();
   const t = messages[code];
   const r = evaluateCompass(state);
@@ -397,7 +463,10 @@ el('shareBtn').onclick = async () => {
 
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = { ...state };
+  invalidField = null;
   state = normalizeInput(DEFAULT_STATE);
+  el('salary').value = String(state.salary);
+  el('age').value = String(state.age);
   saveState();
   render();
   showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
@@ -405,8 +474,11 @@ el('resetBtn').onclick = () => {
 
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
+  invalidField = null;
   state = normalizeInput(lastUndoSnapshot);
   lastUndoSnapshot = null;
+  el('salary').value = String(state.salary);
+  el('age').value = String(state.age);
   saveState();
   render();
   clearTimeout(toastTimer);
@@ -439,6 +511,20 @@ window.addEventListener('unhandledrejection', () => {
 
 translate();
 
+// Anchor the original step at the accepted amount. Keep the window while
+// dragging so the opposite arrow can return to the starting amount.
+function syncAmountRange(range, value, low, high, step) {
+  const ticks = n => Math.floor(n / step + 1e-8);
+  const offset = (value - Number(range.min)) / step;
+  if (Number(range.step) !== step || value < Number(range.min) ||
+      value > Number(range.max) || Math.abs(offset - Math.round(offset)) > 1e-8) {
+    range.step = String(step);
+    range.min = String(+(value - Math.max(0, ticks(value - low)) * step).toFixed(8));
+    range.max = String(+(value + Math.max(0, ticks(high - value)) * step).toFixed(8));
+  }
+  range.value = String(value);
+}
+
 ;(() => {
   const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
   if (!b || b.dataset.boundShareApp) return;
@@ -449,6 +535,24 @@ translate();
     try {
       if (navigator.share) { await navigator.share({ title, url: u }); return; }
     } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+    try {
+      await navigator.clipboard.writeText(u);
+      showToast(messages[currentLang()].shareCopied);
+      return;
+    } catch {}
+    try {
+      const area = document.createElement('textarea');
+      area.value = u;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? messages[currentLang()].shareCopied : messages[currentLang()].shareFailed);
+    } catch {
+      showToast(messages[currentLang()].shareFailed);
+    }
   });
 })();

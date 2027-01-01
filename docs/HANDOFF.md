@@ -56,3 +56,15 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs sg-compass-check
 - 補齊全域 `[hidden] { display: none !important }`（R105/R143）與 `#toast:not(:popover-open):not(.show) { display: none }`（R098/R154）。
 - 英文 `c4P50` / `c4Lt20` 由 `%ile` 改為 `pct`，避免誤觸 `%i` 佔位符比對規則。
 - 升版 `v002`、重建 `offline.html` 並封存 `history/v001.html`；`verify.mjs` 19/19 PASS、`stability-lint` 0 error（5 warn）、`stability-smoke` 8/8 PASS。
+
+## v004 A 軌 `calculator-kit` 同位取代完成紀錄（2027-01-01）
+- **Git 基底整合**：已將本機 `docs/LAW-SPEC.md` 提交安全 rebase 至 `origin/main`（`a771e56`, `v003`），完整保留遠端 `#helpShareApp`（「？」彈窗分享本應用，並將 `window.prompt()` 備援改為剪貼簿／`execCommand`＋Toast）與本機 `SG-COMPASS-CHECK-P2-001` 滑桿視窗修正（`syncAmountRange` `35000 → 34900` 不跳回 `24900`），同時將 `#language` 移入「？」彈窗以保持 R203 極簡頁首。
+- **同位取代與描述檔**：依 `docs/LAW-SPEC.md`（R0-VERIFIED）撰寫 `tools/calculator-kit/descriptor.json` 與獨立 `tools/oracles/index.json`（10 組獨立 Oracle 案例＋7 項 R230 探針），以 `calculator-kit` 編譯產出 16 份單倉自含產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/calculator-kit.lock.json`、`tools/batch-profile.json`、`tools/batch-probes.mjs` 等）。`calc.js` 改為薄相容轉接層，所有運算委託 `CalculatorKit.createCalculatorEngine(CalculatorDescriptor)`，零重複公式。
+- **法規與範圍保真**：保留 `2025-2026` 與 `2027+` 兩組半開區間 `ruleSets`（`sg-ep-compass-2025-2026`／`sg-ep-compass-2027-plus`）、6 大行業 C1 錨點線性插值、C5 SOL 折半與 S$22,500 豁免；依 `LAW-SPEC.md` 將輸入範圍放寬至月薪 `S$0..50,000`、年齡 `18..70` 並於非法輸入時即時撤回輸出（`—`）與停用 `#shareBtn`。保留 `LAW_META.reviewDue = "2027-01-01"` 不順延，達期限後於結果區底部顯示非阻斷黃條警示。
+- **狀態遷移與回退**：保留既有 `sg-compass-check.state.v1` 與 `sg-compass-check.language` 儲存鍵無損續用，並於 `calc.js` 提供 `transformV1ToV2`／`validateStateV2`／`projectV2ToV1` 雙向無損回退演練（通過 `differential.test.mjs`）。
+- **Parity Matrix 摘要**：Stage 1／Stage 2／C1（6 行業×2 時程）／C2–C6／豁免／滑桿視窗／雙導流／`#helpShareApp`／`[en, zh-CN]` 皆 `preserved`；輸入範圍 `0..50,000`／`18..70` 與非法撤回、`LAW_META`＋`reviewDue` 非阻斷黃條、移除 `window.prompt` 標記 `improved`。
+- **驗收結果（`v004`）**：
+  - `check-law-spec.mjs sg-compass-check --require-r0-verified`：PASS（`R0-VERIFIED`）
+  - `node --test tools/verify.mjs tools/differential.test.mjs`：PASS（23/23，含 **2,818 組三方對拍** 0 未決差異、10/10 獨立 Oracle、突變／單調性／回退／滑桿回歸）
+  - `verify-calc-app.mjs sg-compass-check --require-law-spec --smoke`：PASS（10 Oracles、7 R230 checks、位元級編譯一致、0 error / 0 warn、8/8 `stability-smoke`）
+  - 桌機 `1280×800` 與手機 `390×844` CDP 實機截圖與互動檢查：`overflow: false`、`tinyControls: []`、`35000 → 34900`、非法 `-5` 撤回並恢復 `9500 → 60`、`zh-CN` 手機零溢位；評審團 2.1 自評 **94/100（0 P0 / 0 P1）**。

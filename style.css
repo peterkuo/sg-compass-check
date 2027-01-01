@@ -31,6 +31,7 @@
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -40,6 +41,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
@@ -136,6 +138,7 @@ button:active { filter: brightness(0.92) }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -232,6 +235,7 @@ button:active { filter: brightness(0.92) }
 .muted { color: var(--muted); font-size: 0.84rem }
 
 .field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 6px;
   min-width: 0;
@@ -272,7 +276,25 @@ input[type="range"] {
   width: 100%;
   accent-color: var(--accent);
   cursor: pointer;
-  min-height: 36px;
+  min-height: var(--tap-min);
+}
+
+.input-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.review-banner {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--warn-soft);
+  border: 1px solid #ead4a8;
+  color: var(--warn);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .seg-grid {
@@ -556,10 +578,19 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #toast:not(:popover-open):not(.show) { display: none }
 #toast:popover-open, #toast.show { opacity: 1 }
 #toast.has-action { pointer-events: auto }
+.help-share-row { margin: 0 0 0.75rem }
+.help-share-app {
+  width: 100%;
+  min-height: var(--tap-min);
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
 #undoBtn[hidden] { display: none }
 #undoBtn {
-  min-width: auto;
-  min-height: 36px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 4px 12px;
   border-radius: 999px;
   background: var(--surface);
@@ -576,3 +607,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }

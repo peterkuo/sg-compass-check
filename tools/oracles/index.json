@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "sg-compass-check",
+  "cases": [
+    {
+      "id": "SG-LAW-SPEC-01-GENERAL-AGE23-FLOOR-PASS",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-EP-Eligibility-2026",
+        "S2:MOM-COMPASS-40pt",
+        "docs/LAW-SPEC.md#Case1"
+      ],
+      "input": {
+        "sector": "other",
+        "age": "23",
+        "salary": "5600",
+        "c2": "degree",
+        "c3": "small",
+        "c4": "small",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "5600",
+        "stage1Met": true,
+        "stage1Delta": "0",
+        "c1P65": "5352",
+        "c1": "10",
+        "c2": "10",
+        "c3": "10",
+        "c4": "10",
+        "total": "40",
+        "stage2Met": true,
+        "passed": true,
+        "status": "pass"
+      },
+      "derivation": [
+        "LAW-SPEC Case 1: general sector (other) at age 23 has Stage 1 floor S$5,600; salary S$5,600 meets floor exactly (delta 0)",
+        "C1 other age 23 p65=5352, p90=7106 -> 5600 earns 10 pts; C2 degree=10, C3 small=10, C4 small=10 -> total=40",
+        "Stage 1 met and COMPASS >= 40 -> pass"
+      ]
+    },
+    {
+      "id": "SG-LAW-SPEC-02-GENERAL-AGE23-BELOW-FLOOR",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-EP-Eligibility-2026",
+        "docs/LAW-SPEC.md#Case2"
+      ],
+      "input": {
+        "sector": "ict",
+        "age": "23",
+        "salary": "5500",
+        "c2": "top",
+        "c3": "lt5",
+        "c4": "p50",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "5600",
+        "stage1Met": false,
+        "stage1Delta": "-100",
+        "c1": "0",
+        "total": "60",
+        "passed": false,
+        "status": "fail_stage1"
+      },
+      "derivation": [
+        "LAW-SPEC Case 2: general sector (ict) age 23 requires S$5,600; salary S$5,500 is S$100 short -> stage1Met=false",
+        "C1=0 (<6939), C2 top=20, C3 lt5=20, C4 p50=20 -> total=60 pts",
+        "Stage 1 failure overrides 60 COMPASS points -> passed=false, status=fail_stage1"
+      ]
+    },
+    {
+      "id": "SG-LAW-SPEC-03-FINANCE-AGE23-FLOOR-PASS",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-EP-Eligibility-2026",
+        "S2:MOM-COMPASS-40pt",
+        "docs/LAW-SPEC.md#Case3"
+      ],
+      "input": {
+        "sector": "finance",
+        "age": "23",
+        "salary": "6200",
+        "c2": "top",
+        "c3": "small",
+        "c4": "small",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "6200",
+        "stage1Met": true,
+        "stage1Delta": "0",
+        "c1": "0",
+        "total": "40",
+        "stage2Met": true,
+        "passed": true,
+        "status": "pass"
+      },
+      "derivation": [
+        "LAW-SPEC Case 3: financial services age 23 has Stage 1 floor S$6,200; salary S$6,200 meets floor exactly",
+        "C1 finance age 23 p65=7680 -> 0 pts; C2 top=20, C3 small=10, C4 small=10 -> total=40",
+        "Stage 1 met and COMPASS >= 40 -> pass"
+      ]
+    },
+    {
+      "id": "SG-LAW-SPEC-04-GENERAL-AGE23-COMPASS-30-FAIL",
+      "kind": "normal",
+      "origin": "official-example",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-EP-Eligibility-2026",
+        "S2:MOM-COMPASS-40pt",
+        "docs/LAW-SPEC.md#Case4"
+      ],
+      "input": {
+        "sector": "ict",
+        "age": "23",
+        "salary": "6000",
+        "c2": "degree",
+        "c3": "small",
+        "c4": "small",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "5600",
+        "stage1Met": true,
+        "stage1Delta": "400",
+        "total": "30",
+        "pointsShort": "10",
+        "stage2Met": false,
+        "passed": false,
+        "status": "near"
+      },
+      "derivation": [
+        "LAW-SPEC Case 4: general sector (ict) age 23 salary S$6,000 passes S$5,600 floor (+400)",
+        "C1=0 (<6939), C2=10, C3=10, C4=10 -> total=30 < 40 (short 10 pts)",
+        "Fails Stage 2 -> status=near, passed=false"
+      ]
+    },
+    {
+      "id": "SG-LAW-SPEC-05-HIGH-EARNER-22500-EXEMPT",
+      "kind": "boundary",
+      "origin": "official-example",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2:MOM-COMPASS-Exemption-22500",
+        "docs/LAW-SPEC.md#Case5"
+      ],
+      "input": {
+        "sector": "ict",
+        "age": "40",
+        "salary": "22500",
+        "c2": "none",
+        "c3": "gte33",
+        "c4": "lt20",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "9541",
+        "stage1Met": true,
+        "isCompassExempt": true,
+        "stage2Met": true,
+        "passed": true,
+        "status": "exempt"
+      },
+      "derivation": [
+        "Stage 1 general age 40 = 5600 + round_half_up((40 - 23) * (10700 - 5600) / 22) = 5600 + 3941 = 9541",
+        "Salary S$22,500 >= 9541 (Stage 1 met) and >= 22500 (COMPASS exempt)",
+        "Exempt passes regardless of C2-C4 points -> passed=true, status=exempt"
+      ]
+    },
+    {
+      "id": "SG-C1-ICT-AGE30-P65-EXACT",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-C1-Benchmarks",
+        "sg-compass-check/tools/verify.mjs"
+      ],
+      "input": {
+        "sector": "ict",
+        "age": "30",
+        "salary": "8971",
+        "c2": "degree",
+        "c3": "5to24",
+        "c4": "p20",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "c1P65": "8971",
+        "c1P90": "13959",
+        "c1": "10",
+        "total": "40",
+        "passed": true,
+        "status": "pass"
+      },
+      "derivation": [
+        "ICT age 30 anchor p65=8971, p90=13959",
+        "Salary 8971 meets p65 exactly -> C1=10; C2=10, C3=10, C4=10 -> total=40 -> pass"
+      ]
+    },
+    {
+      "id": "SG-C5-SOL-CAP-GTE33",
+      "kind": "normal",
+      "origin": "historical-regression",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2:MOM-COMPASS-C5-SOL-Cap",
+        "sg-compass-check/tools/verify.mjs"
+      ],
+      "input": {
+        "sector": "prof",
+        "age": "30",
+        "salary": "7500",
+        "c2": "none",
+        "c3": "gte33",
+        "c4": "p20",
+        "c5Sol": true,
+        "c6Sep": true
+      },
+      "expected": {
+        "c5Capped": true,
+        "c5": "10",
+        "c6": "10",
+        "foundational": "10",
+        "bonus": "20",
+        "total": "30",
+        "passed": false,
+        "status": "near"
+      },
+      "derivation": [
+        "Prof age 30 p65=8007 -> salary 7500 gets C1=0; C2 none=0, C3 gte33=0, C4 p20=10 -> foundational=10",
+        "C3=gte33 triggers MOM 1/3 nationality cap: C5 SOL reduced from +20 to +10; C6 SEP=+10 -> bonus=20",
+        "Total=30 < 40 -> near, passed=false"
+      ]
+    },
+    {
+      "id": "SG-C5-SOL-FULL-25TO32",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S2:MOM-COMPASS-C5-SOL",
+        "sg-compass-check/tools/verify.mjs"
+      ],
+      "input": {
+        "sector": "prof",
+        "age": "30",
+        "salary": "7500",
+        "c2": "none",
+        "c3": "25to32",
+        "c4": "p20",
+        "c5Sol": true,
+        "c6Sep": true
+      },
+      "expected": {
+        "c5Capped": false,
+        "c5": "20",
+        "c6": "10",
+        "foundational": "10",
+        "bonus": "30",
+        "total": "40",
+        "passed": true,
+        "status": "pass"
+      },
+      "derivation": [
+        "Nationality share 25%-32% is below 1/3 -> C5 SOL keeps full +20 pts, C6 SEP=+10 -> bonus=30",
+        "Foundational=10 (C4=10) + bonus=30 -> total=40 -> pass"
+      ]
+    },
+    {
+      "id": "SG-2027-FINANCE-AGE45-FLOOR-PASS",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ep-compass-2027-plus",
+      "evaluationDate": "2027-01-01",
+      "sourceRefs": [
+        "S1:MOM-EP-2027-Schedule"
+      ],
+      "input": {
+        "sector": "finance",
+        "age": "45",
+        "salary": "12700",
+        "c2": "top",
+        "c3": "small",
+        "c4": "small",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "12700",
+        "stage1Met": true,
+        "stage1Delta": "0",
+        "c1P65": "20600",
+        "c1P90": "32600",
+        "c1": "0",
+        "total": "40",
+        "passed": true,
+        "status": "pass"
+      },
+      "derivation": [
+        "2027+ schedule financial services age 45+ Stage 1 floor is S$12,700",
+        "Salary S$12,700 meets floor exactly (delta 0); C1 p65=20600 -> 0 pts",
+        "C2 top=20, C3 small=10, C4 small=10 -> total=40 -> pass"
+      ]
+    },
+    {
+      "id": "SG-ZERO-SALARY-AGE18-FAIL",
+      "kind": "extreme",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "sg-ep-compass-2025-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1:MOM-EP-Eligibility-2026",
+        "docs/LAW-SPEC.md#Section3.1"
+      ],
+      "input": {
+        "sector": "other",
+        "age": "18",
+        "salary": "0",
+        "c2": "none",
+        "c3": "gte33",
+        "c4": "lt20",
+        "c5Sol": false,
+        "c6Sep": false
+      },
+      "expected": {
+        "stage1Floor": "5600",
+        "stage1Met": false,
+        "stage1Delta": "-5600",
+        "total": "0",
+        "pointsShort": "40",
+        "passed": false,
+        "status": "fail_stage1"
+      },
+      "derivation": [
+        "Age 18 clamps to age 23 anchor -> Stage 1 general floor S$5,600",
+        "Salary S$0 is short by S$5,600 -> stage1Met=false, total=0, status=fail_stage1"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "SG-EP-AMOUNT-001: Whole non-negative SGD fixed monthly salary 0..50,000 rejecting fractions, negatives, and malformed separators",
+      "digits": 0,
+      "decimal": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "50000",
+      "grouped": [
+        "1,000",
+        null
+      ],
+      "extra": [
+        [
+          "5600",
+          5600
+        ],
+        [
+          "22500",
+          22500
+        ],
+        [
+          "1.5",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "50000",
+          50000
+        ],
+        [
+          "50001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "salaryField": {
+        "basis": "SG-EP-FIELD-SALARY-001: Invalid salary retracts derived COMPASS total and recovers cleanly",
+        "field": "salary",
+        "outputId": "total",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "9500",
+          60
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "9500.5",
+            null
+          ],
+          [
+            "9,500",
+            null
+          ],
+          [
+            "50001",
+            null
+          ],
+          [
+            "0",
+            50
+          ],
+          [
+            "9500",
+            60
+          ]
+        ]
+      },
+      "ageField": {
+        "basis": "SG-EP-FIELD-AGE-001: Age must be integer 18..70; out-of-range retracts Stage 1 floor",
+        "field": "age",
+        "outputId": "stage1Floor",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "30",
+          7223
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "17",
+            null
+          ],
+          [
+            "71",
+            null
+          ],
+          [
+            "30.5",
+            null
+          ],
+          [
+            "23",
+            5600
+          ],
+          [
+            "45",
+            10700
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "stage1GeneralAge23Floor": {
+        "basis": "SG-S1-GEN-23: General sector age 23 qualifying floor S$5,600 (2025-2026)",
+        "field": "salary",
+        "outputId": "stage1Met",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "5599"
+          },
+          false
+        ],
+        "at": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "5600"
+          },
+          true
+        ],
+        "after": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "5601"
+          },
+          true
+        ]
+      },
+      "c1IctAge30P65Threshold": {
+        "basis": "SG-C1-ICT-30-P65: ICT age 30 65th percentile threshold S$8,971 awards 10 pts",
+        "field": "salary",
+        "outputId": "c1",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "sector": "ict",
+            "age": "30",
+            "salary": "8970"
+          },
+          0
+        ],
+        "at": [
+          {
+            "sector": "ict",
+            "age": "30",
+            "salary": "8971"
+          },
+          10
+        ],
+        "after": [
+          {
+            "sector": "ict",
+            "age": "30",
+            "salary": "8972"
+          },
+          10
+        ]
+      },
+      "compassExemptionThreshold": {
+        "basis": "SG-EXEMPT-22500: Fixed monthly salary >= S$22,500 exempts candidate from COMPASS",
+        "field": "salary",
+        "outputId": "isCompassExempt",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          {
+            "sector": "finance",
+            "age": "45",
+            "salary": "22499"
+          },
+          false
+        ],
+        "at": [
+          {
+            "sector": "finance",
+            "age": "45",
+            "salary": "22500"
+          },
+          true
+        ],
+        "after": [
+          {
+            "sector": "finance",
+            "age": "45",
+            "salary": "22501"
+          },
+          true
+        ]
+      },
+      "scheduleYearSwitch2027": {
+        "basis": "SG-RULE-2027-SWITCH: General age 23 floor rises from S$5,600 on 2026-12-31 to S$6,000 on 2027-01-01",
+        "field": "evaluationDate",
+        "outputId": "stage1Floor",
+        "before": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "6000",
+            "evaluationDate": "2026-12-31"
+          },
+          5600
+        ],
+        "at": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "6000",
+            "evaluationDate": "2027-01-01"
+          },
+          6000
+        ],
+        "after": [
+          {
+            "sector": "ict",
+            "age": "23",
+            "salary": "6000",
+            "evaluationDate": "2027-01-02"
+          },
+          6000
+        ]
+      }
+    }
+  }
+}

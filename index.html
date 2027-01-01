@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="SG" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,7 +41,6 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
@@ -74,19 +75,21 @@
           <label for="salary" class="label" data-text="salaryLabel">Fixed monthly salary (SGD)</label>
           <div class="stepper">
             <button id="salaryDown" type="button" aria-label="-500">−500</button>
-            <input id="salary" type="number" inputmode="numeric" min="1000" max="50000" step="100" value="9500">
+            <input id="salary" type="number" inputmode="numeric" min="0" max="50000" step="100" value="9500">
             <button id="salaryUp" type="button" aria-label="+500">+500</button>
           </div>
-          <input id="salaryRange" type="range" min="3000" max="25000" step="100" value="9500" aria-label="Monthly salary slider">
+          <input id="salaryRange" type="range" min="0" max="25000" step="100" value="9500" aria-label="Monthly salary slider">
+          <p id="salaryError" class="input-error" role="alert" hidden></p>
         </div>
 
         <div class="field">
           <label for="age" class="label" data-text="ageLabel">Age (years)</label>
           <div class="stepper">
             <button id="ageDown" type="button" aria-label="-1">−1</button>
-            <input id="age" type="number" inputmode="numeric" min="20" max="65" step="1" value="30">
+            <input id="age" type="number" inputmode="numeric" min="18" max="70" step="1" value="30">
             <button id="ageUp" type="button" aria-label="+1">+1</button>
           </div>
+          <p id="ageError" class="input-error" role="alert" hidden></p>
           <label for="sector" class="label sector-sublabel" data-text="sectorLabel">Industry sector</label>
           <select id="sector">
             <option value="ict" data-text="sectorIct">Info &amp; Communications (ICT / Tech)</option>
@@ -222,6 +225,9 @@
         </button>
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
+      <aside id="reviewDueBanner" class="review-banner" role="note" hidden>
+        <span id="reviewDueText"></span>
+      </aside>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
     </section>
   </main>
@@ -231,6 +237,7 @@
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <section class="help-section">
       <h3 data-text="scheduleHeading">MOM Effective Schedule</h3>
